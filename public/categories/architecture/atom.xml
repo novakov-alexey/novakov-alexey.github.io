@@ -5,12 +5,12 @@
     <link rel="self" type="application/atom+xml" href="https://novakov-alexey.github.io/categories/architecture/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://novakov-alexey.github.io"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-05-09T00:00:00+00:00</updated>
+    <updated>2026-12-13T00:00:00+00:00</updated>
     <id>https://novakov-alexey.github.io/categories/architecture/atom.xml</id>
     <entry xml:lang="en">
         <title>Iceberg and Paimon as building blocks of Streaming Lakehouse</title>
-        <published>2026-05-09T00:00:00+00:00</published>
-        <updated>2026-05-09T00:00:00+00:00</updated>
+        <published>2026-12-13T00:00:00+00:00</published>
+        <updated>2026-12-13T00:00:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
@@ -57,6 +57,123 @@ We will look back at the history of Data Lakes, why they were born and evolved i
 &lt;li&gt;Indexing, clustering, various filters to efficiently query data from the underlying Parquet or ORC data files. This feature allows to return result for some analytical queries just by working with the metadata layer, completely skipping the data files reading step. Although, we also have quite a lot of helpful metadata in the Parquet and ORC footers as well. Table format metadata speeds up reading and writing data to the file system by an order of magnitude.&lt;/li&gt;
 &lt;li&gt;Table versioning, rollbacks or time traveling. This all encompasses the same base feature of making changes to the table by using metadata layer first. When we write or delete data from the table, physical data files remain there until special snapshot expiration process takes place. This allows us to rollback table state to specific historical data time or commit it, usually called snapshot id.&lt;/li&gt;
 &lt;/ul&gt;
+&lt;h1 id=&quot;what-a-lakehouse-table-consists-of&quot;&gt;What a Lakehouse Table Consists Of&lt;/h1&gt;
+&lt;p&gt;Before comparing Iceberg and Paimon it is worth to split one idea into three parts, because a &quot;table&quot; here is not a single object. It is:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;a &lt;strong&gt;catalog&lt;/strong&gt; (metastore) entry, which tells every engine where the current version of the table is;&lt;/li&gt;
+&lt;li&gt;the &lt;strong&gt;metadata files&lt;/strong&gt; of the table: snapshots, schemas, partition specs and the lists of data files belonging to each snapshot;&lt;/li&gt;
+&lt;li&gt;the &lt;strong&gt;data files&lt;/strong&gt; themselves, written in a columnar format.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The catalog is what AWS Glue, Hive metastore, Gravitino, Polaris or Nessie provide. The other two layers always live in the file system next to each other, which is exactly why any engine that speaks to the storage and knows the format specification can read the table without a server in between.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://novakov-alexey.github.io/processed_images/iceberg-table-layout.1255ae5215a7e216.png&quot; class=&quot;center-image&quot;/&gt;&lt;br/&gt;&lt;br/&gt;&lt;/p&gt;
+&lt;h2 id=&quot;columnar-file-formats&quot;&gt;Columnar File Formats&lt;/h2&gt;
+&lt;p&gt;Parquet and ORC are binary, compressed, column oriented formats, supported by practically every language, processing engine and BI tool. They are made for the OLAP kind of access, when a query touches several columns of a big number of rows:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #D8DEE9; background-color: #2E3440;&quot; &gt;&lt;code data-lang=&quot;sql&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;SELECT&lt;/span&gt;&lt;span&gt; client_id, &lt;/span&gt;&lt;span style=&quot;color: #88C0D0;&quot;&gt;sum&lt;/span&gt;&lt;span&gt;(amount) &lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;FROM&lt;/span&gt;&lt;span&gt; transactions&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;GROUP BY&lt;/span&gt;&lt;span&gt; client_id&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Instead of parsing records one by one, the engine reads only the column chunks it needs, uses the statistics written in the file footer to skip whole row groups and parallelises the work per column. Avro is the third name usually mentioned in this list, but it is row oriented, so table formats tend to use it for their own metadata files, not for the data. Iceberg manifests are Avro, for example.&lt;/p&gt;
+&lt;p&gt;Reading a Parquet file does not even need a cluster, &lt;code&gt;parquet4s&lt;/code&gt; maps Scala case classes to the file schema directly:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #D8DEE9; background-color: #2E3440;&quot; &gt;&lt;code data-lang=&quot;scala&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;libraryDependencies &lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;++=&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt; Seq&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;com.github.mjakubowski84&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; %%&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;parquet4s-core&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; %&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;2.23.0&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;  &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;org.apache.hadoop&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; %&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;hadoop-client&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; %&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt; &amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;&amp;lt;hadoop version&amp;gt;&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;import&lt;/span&gt;&lt;span&gt; com&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;.&lt;/span&gt;&lt;span&gt;github&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;.&lt;/span&gt;&lt;span&gt;mjakubowski84&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;.&lt;/span&gt;&lt;span&gt;parquet4s&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;.&lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;ParquetReader&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;ParquetWriter&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;Path&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;case class&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt; User&lt;/span&gt;&lt;span&gt;(userId:&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt; String&lt;/span&gt;&lt;span&gt;, name:&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt; String&lt;/span&gt;&lt;span&gt;, created: java.sql.&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;Timestamp&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;val&lt;/span&gt;&lt;span&gt; users&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt; Seq&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;User&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;1&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;parquet&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;, &lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;new&lt;/span&gt;&lt;span&gt; java.sql.&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;Timestamp&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #B48EAD;&quot;&gt;1L&lt;/span&gt;&lt;span&gt;)))&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;val&lt;/span&gt;&lt;span&gt; path&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt; Path&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;path/to/local/file.parquet&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #616E88;&quot;&gt;// write&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;ParquetWriter&lt;/span&gt;&lt;span&gt;.of[&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;User&lt;/span&gt;&lt;span&gt;].writeAndClose(path, users)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #616E88;&quot;&gt;// read&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;val&lt;/span&gt;&lt;span&gt; parquetIterable&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt; ParquetReader&lt;/span&gt;&lt;span&gt;.as[&lt;/span&gt;&lt;span style=&quot;color: #8FBCBB;&quot;&gt;User&lt;/span&gt;&lt;span&gt;].read(path)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;try&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  parquetIterable.foreach(println)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;finally&lt;/span&gt;&lt;span&gt; parquetIterable.close()&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h2 id=&quot;the-table-formats-on-the-market&quot;&gt;The Table Formats on the Market&lt;/h2&gt;
+&lt;p&gt;All four names you will meet give the same baseline on top of Parquet or ORC files: Spark and Flink integrations, ACID transactions, time travel with tags, schema evolution and row level updates and deletes. What differs is history and focus.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Format&lt;/th&gt;&lt;th&gt;Comes from&lt;/th&gt;&lt;th&gt;Worth knowing&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Apache Iceberg&lt;/td&gt;&lt;td&gt;Netflix, later an Apache project&lt;/td&gt;&lt;td&gt;the neutral specification, the most integrations (Trino, ClickHouse, Spark, Flink), the default option for data platforms&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Apache Hudi&lt;/td&gt;&lt;td&gt;Uber, one of the pioneers&lt;/td&gt;&lt;td&gt;brought upserts into the data lake first, keeps its own CLI&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Delta Lake&lt;/td&gt;&lt;td&gt;Databricks, the creators of Spark&lt;/td&gt;&lt;td&gt;tightest with Spark and the Databricks platform, although it works outside of it&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Apache Paimon&lt;/td&gt;&lt;td&gt;the Flink community, was Flink Table Store&lt;/td&gt;&lt;td&gt;follows the Iceberg ideas, optimised for Flink and for streaming upserts&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h1 id=&quot;how-iceberg-and-paimon-store-a-table&quot;&gt;How Iceberg and Paimon Store a Table&lt;/h1&gt;
+&lt;h2 id=&quot;iceberg-physical-layout&quot;&gt;Iceberg Physical Layout&lt;/h2&gt;
+&lt;p&gt;An Iceberg table is an ordinary directory with two subtrees inside:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #D8DEE9; background-color: #2E3440;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;s3://lakehouse/iceberg_catalog/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── table_1/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    ├── metadata/             # metadata layer&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    │   ├── v5.metadata.json&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    │   ├── snap-…-1.manifest-list.avro&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    │   └── …-manifest.avro&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    └── data/                 # data layer&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        ├── &amp;lt;partition … 0&amp;gt;/*.parquet&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        └── &amp;lt;partition … N&amp;gt;/*.parquet&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The catalog keeps only a pointer to the current metadata file. That file lists the snapshots, the schema and the partition spec; every snapshot points to a manifest list, the manifest list points to manifest files, and those name the actual data and delete files with their partition values and column statistics.&lt;/p&gt;
+&lt;p&gt;A commit never rewrites anything in place: a new metadata file and the new manifests are written, and the pointer is switched atomically by the catalog. This is where all the nice features come from, because an older snapshot is still a consistent view of the table while its files are still there.&lt;/p&gt;
+&lt;p&gt;Two consequences which matter in practice:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;readers scale with the number of manifests, not with the number of rows, and pruning happens on metadata, so planning a query over thousands of partitions stays cheap;&lt;/li&gt;
+&lt;li&gt;writers only add files, so concurrent writes need the optimistic conflict resolution of the catalog, and the physical cleanup is a separate maintenance job, never part of the commit.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;paimon-physical-layout&quot;&gt;Paimon Physical Layout&lt;/h2&gt;
+&lt;p&gt;Paimon keeps the same idea of a snapshot based metadata layer, but the data subtree is organised for updates rather than for append-only analytics:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://novakov-alexey.github.io/processed_images/paimon-table-layout.c61ee44ab7bb311e.png&quot; class=&quot;center-image&quot;/&gt;&lt;br/&gt;&lt;br/&gt;&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #D8DEE9; background-color: #2E3440;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;s3://lakehouse/paimon_catalog/table_2/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── snapshot/                 # latest and the list of snapshots&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── schema/                   # table schemas by version&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;├── manifest/                 # manifest list and manifest files&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└── partition=…/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    └── bucket-0/&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        ├── data-*.parquet    # LSM sorted runs by level&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        └── changelog-*.parquet&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;A primary key table is a set of buckets, and each bucket is an LSM tree: fresh writes go into the small sorted runs of the lowest level and compaction moves and merges them into the bigger runs of the upper levels. Keys are hashed into buckets, so a record with the same key always lands in the same writer, which is what makes upserts cheap and keeps ordering inside a bucket. The &lt;code&gt;changelog-*&lt;/code&gt; files are the record of what a compaction produced, and they are the reason a downstream job can read a table as a stream.&lt;/p&gt;
+&lt;p&gt;The difference in one sentence: Iceberg is built around immutable analytics tables which happen to accept row level changes, while Paimon is built around a mutable keyed table which happens to be analyzable.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Question&lt;/th&gt;&lt;th&gt;Iceberg&lt;/th&gt;&lt;th&gt;Paimon&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Table without a key&lt;/td&gt;&lt;td&gt;append-only, the normal case&lt;/td&gt;&lt;td&gt;append-only, still bucketed or unaware&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Table with a primary key&lt;/td&gt;&lt;td&gt;delete files plus merge on read&lt;/td&gt;&lt;td&gt;native LSM upsert&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Stream of changes to the next job&lt;/td&gt;&lt;td&gt;not a first class citizen&lt;/td&gt;&lt;td&gt;&lt;code&gt;changelog-*&lt;/code&gt; files and consumer ids&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Who pays for compaction&lt;/td&gt;&lt;td&gt;maintenance procedures or a post-commit step&lt;/td&gt;&lt;td&gt;the writer job itself or an async dedicated job&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Typical role&lt;/td&gt;&lt;td&gt;the bronze, silver and gold of a batch platform&lt;/td&gt;&lt;td&gt;the working, frequently updated state of a pipeline&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h1 id=&quot;streamhouse-the-same-tables-as-a-stream&quot;&gt;Streamhouse: the Same Tables as a Stream&lt;/h1&gt;
+&lt;p&gt;Lakehouse answers &quot;what happened up to now&quot;, Streamhouse answers the same question with a delay measured in minutes instead of hours. The shape of the pipeline stays the same on every layer:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;a source of events, which is usually a message queue or a CDC stream from the operational databases;&lt;/li&gt;
+&lt;li&gt;a bronze layer of raw events, appended as they arrive;&lt;/li&gt;
+&lt;li&gt;a silver layer where the events are enriched and corrected;&lt;/li&gt;
+&lt;li&gt;a gold layer of aggregated metrics which BI and applications read directly.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Nothing waits for a nightly batch any more: the job runs 24/7, commits small snapshots often, and the analyst sees data as fresh as the last checkpoint interval. The tables are still plain files in the object storage, so the same table can be scanned by Spark or Trino while Flink keeps writing into it.&lt;/p&gt;
+&lt;p&gt;Flink is the engine this architecture leans on, because it keeps per key state and watermarks across the whole day, and because its SQL is built for streams. Both formats are supported as Flink sinks and sources, but not symmetrically:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Capability&lt;/th&gt;&lt;th&gt;Iceberg&lt;/th&gt;&lt;th&gt;Paimon&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Streaming read from a snapshot id or from the latest&lt;/td&gt;&lt;td&gt;yes, append-only tables&lt;/td&gt;&lt;td&gt;yes, append-only and primary key tables&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Reading a change stream out of an upsert table&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;yes, through the changelog&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Streaming write of an append-only table&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Streaming write with upserts&lt;/td&gt;&lt;td&gt;limited, equality deletes&lt;/td&gt;&lt;td&gt;yes, the normal case&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Lookup join against a table&lt;/td&gt;&lt;td&gt;via a temporal join&lt;/td&gt;&lt;td&gt;yes, with dynamic partition lookup&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;table-types-in-one-pipeline&quot;&gt;Table Types in One Pipeline&lt;/h2&gt;
+&lt;p&gt;The usual flow inside a streaming job looks like this: load the raw events into an append-only table, transform and aggregate them, then write the result into either an append-only or an upsert table for the serving layer.&lt;/p&gt;
+&lt;p&gt;The catch is in the middle. A streaming read of an upsert table gives you the latest value per key, not the sequence of changes which produced it, so a plain &lt;code&gt;append → upsert → …&lt;/code&gt; chain stops propagating updates after the second table. There are two ways around it:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;keep the change stream outside of the lakehouse, in a &lt;code&gt;upsert-kafka&lt;/code&gt; style topic, and let both the table writer and the next job read from it;&lt;/li&gt;
+&lt;li&gt;ask Paimon to materialise the change stream into the table itself.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The second one is the interesting option, and it is a table property:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #D8DEE9; background-color: #2E3440;&quot; &gt;&lt;code data-lang=&quot;sql&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;ALTER TABLE&lt;/span&gt;&lt;span&gt; orders &lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt;SET&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;  &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;changelog-producer&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #81A1C1;&quot;&gt; =&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt; &amp;#39;&lt;/span&gt;&lt;span style=&quot;color: #A3BE8C;&quot;&gt;lookup&lt;/span&gt;&lt;span style=&quot;color: #ECEFF4;&quot;&gt;&amp;#39;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;);&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;input&lt;/code&gt; trusts the incoming stream to already contain the changes, which is what a CDC source gives you. &lt;code&gt;lookup&lt;/code&gt; makes the writer look up old values during commit and produce the missing change records itself. &lt;code&gt;full-compaction&lt;/code&gt; generates the changelog from the difference between full compactions, which is the most general and the most expensive variant. With any of them enabled, the downstream job reads a table exactly like a topic: every update arrives, in order, without a queue in between.&lt;/p&gt;
+&lt;h1 id=&quot;when-to-choose-streamhouse&quot;&gt;When to Choose Streamhouse&lt;/h1&gt;
+&lt;p&gt;There is a trade-off space, and it is worth to place the architecture in it before adopting one.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://novakov-alexey.github.io/processed_images/streamhouse-when-to-choose.ede1766306c6b37e.png&quot; class=&quot;center-image&quot;/&gt;&lt;br/&gt;&lt;br/&gt;&lt;/p&gt;
+&lt;p&gt;When the business value of a decision is high and the tolerance for delay is close to zero, a real time system with Flink on top of Kafka is still the right answer: the state lives in the streaming platform, the price of the cluster and of the operational work is the highest, and nothing else gives sub-second freshness.&lt;/p&gt;
+&lt;p&gt;When the value is still high but a few minutes of delay are acceptable, Streamhouse is the cheaper answer for the same data: Flink with Paimon tables, optionally with Flink CDC as the source, keeps one copy of the data which is at the same time the serving store, the history and the queue.&lt;/p&gt;
+&lt;p&gt;When the value per record is low and the reports are fine with hours of delay, the classic Lakehouse with Spark and Iceberg remains the simplest and the cheapest design, because it needs no always-on job at all.&lt;/p&gt;
+&lt;p&gt;The same tables and the same storage sit behind all three, which is why the choice is rarely permanent: a platform usually starts with the lakehouse, adds streamhouse tables where the freshness became valuable, and keeps Kafka only for the paths which truly need it.&lt;/p&gt;
 </content>
         
     </entry>

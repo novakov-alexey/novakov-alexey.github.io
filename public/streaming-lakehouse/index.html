@@ -124,7 +124,7 @@ Alexey Novakov Notes | Iceberg and Paimon as building blocks of Streaming Lakeho
   <span class="icon">
     <i class="far fa-calendar-alt"></i>
   </span>
-  <span><time datetime="2026-05-09">May 09, 2026</time></span>
+  <span><time datetime="2026-12-13">December 13, 2026</time></span>
 </span>
 
             </div>
@@ -134,11 +134,11 @@ Alexey Novakov Notes | Iceberg and Paimon as building blocks of Streaming Lakeho
   <span class="icon">
     <i class="far fa-clock"></i>
   </span>
-  <span>5 min,</span>
+  <span>12 min,</span>
   <span class="icon">
     <i class="fas fa-pencil-alt"></i>
   </span>
-  <span>1115 words</span>
+  <span>2693 words</span>
 </span>
 
             </div>
@@ -247,6 +247,123 @@ We will look back at the history of Data Lakes, why they were born and evolved i
 <li>Indexing, clustering, various filters to efficiently query data from the underlying Parquet or ORC data files. This feature allows to return result for some analytical queries just by working with the metadata layer, completely skipping the data files reading step. Although, we also have quite a lot of helpful metadata in the Parquet and ORC footers as well. Table format metadata speeds up reading and writing data to the file system by an order of magnitude.</li>
 <li>Table versioning, rollbacks or time traveling. This all encompasses the same base feature of making changes to the table by using metadata layer first. When we write or delete data from the table, physical data files remain there until special snapshot expiration process takes place. This allows us to rollback table state to specific historical data time or commit it, usually called snapshot id.</li>
 </ul>
+<h1 id="what-a-lakehouse-table-consists-of">What a Lakehouse Table Consists Of</h1>
+<p>Before comparing Iceberg and Paimon it is worth to split one idea into three parts, because a "table" here is not a single object. It is:</p>
+<ul>
+<li>a <strong>catalog</strong> (metastore) entry, which tells every engine where the current version of the table is;</li>
+<li>the <strong>metadata files</strong> of the table: snapshots, schemas, partition specs and the lists of data files belonging to each snapshot;</li>
+<li>the <strong>data files</strong> themselves, written in a columnar format.</li>
+</ul>
+<p>The catalog is what AWS Glue, Hive metastore, Gravitino, Polaris or Nessie provide. The other two layers always live in the file system next to each other, which is exactly why any engine that speaks to the storage and knows the format specification can read the table without a server in between.</p>
+<p><img src="https://novakov-alexey.github.io/processed_images/iceberg-table-layout.1255ae5215a7e216.png" class="center-image"/><br/><br/></p>
+<h2 id="columnar-file-formats">Columnar File Formats</h2>
+<p>Parquet and ORC are binary, compressed, column oriented formats, supported by practically every language, processing engine and BI tool. They are made for the OLAP kind of access, when a query touches several columns of a big number of rows:</p>
+<pre class="giallo" style="color: #D8DEE9; background-color: #2E3440;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #81A1C1;">SELECT</span><span> client_id, </span><span style="color: #88C0D0;">sum</span><span>(amount) </span><span style="color: #81A1C1;">FROM</span><span> transactions</span></span>
+<span class="giallo-l"><span style="color: #81A1C1;">GROUP BY</span><span> client_id</span></span></code></pre>
+<p>Instead of parsing records one by one, the engine reads only the column chunks it needs, uses the statistics written in the file footer to skip whole row groups and parallelises the work per column. Avro is the third name usually mentioned in this list, but it is row oriented, so table formats tend to use it for their own metadata files, not for the data. Iceberg manifests are Avro, for example.</p>
+<p>Reading a Parquet file does not even need a cluster, <code>parquet4s</code> maps Scala case classes to the file schema directly:</p>
+<pre class="giallo" style="color: #D8DEE9; background-color: #2E3440;" ><code data-lang="scala"><span class="giallo-l"><span>libraryDependencies </span><span style="color: #81A1C1;">++=</span><span style="color: #8FBCBB;"> Seq</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #ECEFF4;">  &quot;</span><span style="color: #A3BE8C;">com.github.mjakubowski84</span><span style="color: #ECEFF4;">&quot;</span><span style="color: #81A1C1;"> %%</span><span style="color: #ECEFF4;"> &quot;</span><span style="color: #A3BE8C;">parquet4s-core</span><span style="color: #ECEFF4;">&quot;</span><span style="color: #81A1C1;"> %</span><span style="color: #ECEFF4;"> &quot;</span><span style="color: #A3BE8C;">2.23.0</span><span style="color: #ECEFF4;">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #ECEFF4;">  &quot;</span><span style="color: #A3BE8C;">org.apache.hadoop</span><span style="color: #ECEFF4;">&quot;</span><span style="color: #81A1C1;"> %</span><span style="color: #ECEFF4;"> &quot;</span><span style="color: #A3BE8C;">hadoop-client</span><span style="color: #ECEFF4;">&quot;</span><span style="color: #81A1C1;"> %</span><span style="color: #ECEFF4;"> &quot;</span><span style="color: #A3BE8C;">&lt;hadoop version&gt;</span><span style="color: #ECEFF4;">&quot;</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #81A1C1;">import</span><span> com</span><span style="color: #ECEFF4;">.</span><span>github</span><span style="color: #ECEFF4;">.</span><span>mjakubowski84</span><span style="color: #ECEFF4;">.</span><span>parquet4s</span><span style="color: #ECEFF4;">.</span><span>{</span><span style="color: #8FBCBB;">ParquetReader</span><span>, </span><span style="color: #8FBCBB;">ParquetWriter</span><span>, </span><span style="color: #8FBCBB;">Path</span><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #81A1C1;">case class</span><span style="color: #8FBCBB;"> User</span><span>(userId:</span><span style="color: #8FBCBB;"> String</span><span>, name:</span><span style="color: #8FBCBB;"> String</span><span>, created: java.sql.</span><span style="color: #8FBCBB;">Timestamp</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #81A1C1;">val</span><span> users</span><span style="color: #81A1C1;"> =</span><span style="color: #8FBCBB;"> Seq</span><span>(</span><span style="color: #8FBCBB;">User</span><span>(</span><span style="color: #ECEFF4;">&quot;</span><span style="color: #A3BE8C;">1</span><span style="color: #ECEFF4;">&quot;</span><span>, </span><span style="color: #ECEFF4;">&quot;</span><span style="color: #A3BE8C;">parquet</span><span style="color: #ECEFF4;">&quot;</span><span>, </span><span style="color: #81A1C1;">new</span><span> java.sql.</span><span style="color: #8FBCBB;">Timestamp</span><span>(</span><span style="color: #B48EAD;">1L</span><span>)))</span></span>
+<span class="giallo-l"><span style="color: #81A1C1;">val</span><span> path</span><span style="color: #81A1C1;"> =</span><span style="color: #8FBCBB;"> Path</span><span>(</span><span style="color: #ECEFF4;">&quot;</span><span style="color: #A3BE8C;">path/to/local/file.parquet</span><span style="color: #ECEFF4;">&quot;</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #616E88;">// write</span></span>
+<span class="giallo-l"><span style="color: #8FBCBB;">ParquetWriter</span><span>.of[</span><span style="color: #8FBCBB;">User</span><span>].writeAndClose(path, users)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #616E88;">// read</span></span>
+<span class="giallo-l"><span style="color: #81A1C1;">val</span><span> parquetIterable</span><span style="color: #81A1C1;"> =</span><span style="color: #8FBCBB;"> ParquetReader</span><span>.as[</span><span style="color: #8FBCBB;">User</span><span>].read(path)</span></span>
+<span class="giallo-l"><span style="color: #81A1C1;">try</span></span>
+<span class="giallo-l"><span>  parquetIterable.foreach(println)</span></span>
+<span class="giallo-l"><span style="color: #81A1C1;">finally</span><span> parquetIterable.close()</span></span></code></pre><h2 id="the-table-formats-on-the-market">The Table Formats on the Market</h2>
+<p>All four names you will meet give the same baseline on top of Parquet or ORC files: Spark and Flink integrations, ACID transactions, time travel with tags, schema evolution and row level updates and deletes. What differs is history and focus.</p>
+<table><thead><tr><th>Format</th><th>Comes from</th><th>Worth knowing</th></tr></thead><tbody>
+<tr><td>Apache Iceberg</td><td>Netflix, later an Apache project</td><td>the neutral specification, the most integrations (Trino, ClickHouse, Spark, Flink), the default option for data platforms</td></tr>
+<tr><td>Apache Hudi</td><td>Uber, one of the pioneers</td><td>brought upserts into the data lake first, keeps its own CLI</td></tr>
+<tr><td>Delta Lake</td><td>Databricks, the creators of Spark</td><td>tightest with Spark and the Databricks platform, although it works outside of it</td></tr>
+<tr><td>Apache Paimon</td><td>the Flink community, was Flink Table Store</td><td>follows the Iceberg ideas, optimised for Flink and for streaming upserts</td></tr>
+</tbody></table>
+<h1 id="how-iceberg-and-paimon-store-a-table">How Iceberg and Paimon Store a Table</h1>
+<h2 id="iceberg-physical-layout">Iceberg Physical Layout</h2>
+<p>An Iceberg table is an ordinary directory with two subtrees inside:</p>
+<pre class="giallo" style="color: #D8DEE9; background-color: #2E3440;" ><code data-lang="plain"><span class="giallo-l"><span>s3://lakehouse/iceberg_catalog/</span></span>
+<span class="giallo-l"><span>└── table_1/</span></span>
+<span class="giallo-l"><span>    ├── metadata/             # metadata layer</span></span>
+<span class="giallo-l"><span>    │   ├── v5.metadata.json</span></span>
+<span class="giallo-l"><span>    │   ├── snap-…-1.manifest-list.avro</span></span>
+<span class="giallo-l"><span>    │   └── …-manifest.avro</span></span>
+<span class="giallo-l"><span>    └── data/                 # data layer</span></span>
+<span class="giallo-l"><span>        ├── &lt;partition … 0&gt;/*.parquet</span></span>
+<span class="giallo-l"><span>        └── &lt;partition … N&gt;/*.parquet</span></span></code></pre>
+<p>The catalog keeps only a pointer to the current metadata file. That file lists the snapshots, the schema and the partition spec; every snapshot points to a manifest list, the manifest list points to manifest files, and those name the actual data and delete files with their partition values and column statistics.</p>
+<p>A commit never rewrites anything in place: a new metadata file and the new manifests are written, and the pointer is switched atomically by the catalog. This is where all the nice features come from, because an older snapshot is still a consistent view of the table while its files are still there.</p>
+<p>Two consequences which matter in practice:</p>
+<ul>
+<li>readers scale with the number of manifests, not with the number of rows, and pruning happens on metadata, so planning a query over thousands of partitions stays cheap;</li>
+<li>writers only add files, so concurrent writes need the optimistic conflict resolution of the catalog, and the physical cleanup is a separate maintenance job, never part of the commit.</li>
+</ul>
+<h2 id="paimon-physical-layout">Paimon Physical Layout</h2>
+<p>Paimon keeps the same idea of a snapshot based metadata layer, but the data subtree is organised for updates rather than for append-only analytics:</p>
+<p><img src="https://novakov-alexey.github.io/processed_images/paimon-table-layout.c61ee44ab7bb311e.png" class="center-image"/><br/><br/></p>
+<pre class="giallo" style="color: #D8DEE9; background-color: #2E3440;" ><code data-lang="plain"><span class="giallo-l"><span>s3://lakehouse/paimon_catalog/table_2/</span></span>
+<span class="giallo-l"><span>├── snapshot/                 # latest and the list of snapshots</span></span>
+<span class="giallo-l"><span>├── schema/                   # table schemas by version</span></span>
+<span class="giallo-l"><span>├── manifest/                 # manifest list and manifest files</span></span>
+<span class="giallo-l"><span>└── partition=…/</span></span>
+<span class="giallo-l"><span>    └── bucket-0/</span></span>
+<span class="giallo-l"><span>        ├── data-*.parquet    # LSM sorted runs by level</span></span>
+<span class="giallo-l"><span>        └── changelog-*.parquet</span></span></code></pre>
+<p>A primary key table is a set of buckets, and each bucket is an LSM tree: fresh writes go into the small sorted runs of the lowest level and compaction moves and merges them into the bigger runs of the upper levels. Keys are hashed into buckets, so a record with the same key always lands in the same writer, which is what makes upserts cheap and keeps ordering inside a bucket. The <code>changelog-*</code> files are the record of what a compaction produced, and they are the reason a downstream job can read a table as a stream.</p>
+<p>The difference in one sentence: Iceberg is built around immutable analytics tables which happen to accept row level changes, while Paimon is built around a mutable keyed table which happens to be analyzable.</p>
+<table><thead><tr><th>Question</th><th>Iceberg</th><th>Paimon</th></tr></thead><tbody>
+<tr><td>Table without a key</td><td>append-only, the normal case</td><td>append-only, still bucketed or unaware</td></tr>
+<tr><td>Table with a primary key</td><td>delete files plus merge on read</td><td>native LSM upsert</td></tr>
+<tr><td>Stream of changes to the next job</td><td>not a first class citizen</td><td><code>changelog-*</code> files and consumer ids</td></tr>
+<tr><td>Who pays for compaction</td><td>maintenance procedures or a post-commit step</td><td>the writer job itself or an async dedicated job</td></tr>
+<tr><td>Typical role</td><td>the bronze, silver and gold of a batch platform</td><td>the working, frequently updated state of a pipeline</td></tr>
+</tbody></table>
+<h1 id="streamhouse-the-same-tables-as-a-stream">Streamhouse: the Same Tables as a Stream</h1>
+<p>Lakehouse answers "what happened up to now", Streamhouse answers the same question with a delay measured in minutes instead of hours. The shape of the pipeline stays the same on every layer:</p>
+<ul>
+<li>a source of events, which is usually a message queue or a CDC stream from the operational databases;</li>
+<li>a bronze layer of raw events, appended as they arrive;</li>
+<li>a silver layer where the events are enriched and corrected;</li>
+<li>a gold layer of aggregated metrics which BI and applications read directly.</li>
+</ul>
+<p>Nothing waits for a nightly batch any more: the job runs 24/7, commits small snapshots often, and the analyst sees data as fresh as the last checkpoint interval. The tables are still plain files in the object storage, so the same table can be scanned by Spark or Trino while Flink keeps writing into it.</p>
+<p>Flink is the engine this architecture leans on, because it keeps per key state and watermarks across the whole day, and because its SQL is built for streams. Both formats are supported as Flink sinks and sources, but not symmetrically:</p>
+<table><thead><tr><th>Capability</th><th>Iceberg</th><th>Paimon</th></tr></thead><tbody>
+<tr><td>Streaming read from a snapshot id or from the latest</td><td>yes, append-only tables</td><td>yes, append-only and primary key tables</td></tr>
+<tr><td>Reading a change stream out of an upsert table</td><td>no</td><td>yes, through the changelog</td></tr>
+<tr><td>Streaming write of an append-only table</td><td>yes</td><td>yes</td></tr>
+<tr><td>Streaming write with upserts</td><td>limited, equality deletes</td><td>yes, the normal case</td></tr>
+<tr><td>Lookup join against a table</td><td>via a temporal join</td><td>yes, with dynamic partition lookup</td></tr>
+</tbody></table>
+<h2 id="table-types-in-one-pipeline">Table Types in One Pipeline</h2>
+<p>The usual flow inside a streaming job looks like this: load the raw events into an append-only table, transform and aggregate them, then write the result into either an append-only or an upsert table for the serving layer.</p>
+<p>The catch is in the middle. A streaming read of an upsert table gives you the latest value per key, not the sequence of changes which produced it, so a plain <code>append → upsert → …</code> chain stops propagating updates after the second table. There are two ways around it:</p>
+<ul>
+<li>keep the change stream outside of the lakehouse, in a <code>upsert-kafka</code> style topic, and let both the table writer and the next job read from it;</li>
+<li>ask Paimon to materialise the change stream into the table itself.</li>
+</ul>
+<p>The second one is the interesting option, and it is a table property:</p>
+<pre class="giallo" style="color: #D8DEE9; background-color: #2E3440;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #81A1C1;">ALTER TABLE</span><span> orders </span><span style="color: #81A1C1;">SET</span><span> (</span></span>
+<span class="giallo-l"><span style="color: #ECEFF4;">  &#39;</span><span style="color: #A3BE8C;">changelog-producer</span><span style="color: #ECEFF4;">&#39;</span><span style="color: #81A1C1;"> =</span><span style="color: #ECEFF4;"> &#39;</span><span style="color: #A3BE8C;">lookup</span><span style="color: #ECEFF4;">&#39;</span></span>
+<span class="giallo-l"><span>);</span></span></code></pre>
+<p><code>input</code> trusts the incoming stream to already contain the changes, which is what a CDC source gives you. <code>lookup</code> makes the writer look up old values during commit and produce the missing change records itself. <code>full-compaction</code> generates the changelog from the difference between full compactions, which is the most general and the most expensive variant. With any of them enabled, the downstream job reads a table exactly like a topic: every update arrives, in order, without a queue in between.</p>
+<h1 id="when-to-choose-streamhouse">When to Choose Streamhouse</h1>
+<p>There is a trade-off space, and it is worth to place the architecture in it before adopting one.</p>
+<p><img src="https://novakov-alexey.github.io/processed_images/streamhouse-when-to-choose.ede1766306c6b37e.png" class="center-image"/><br/><br/></p>
+<p>When the business value of a decision is high and the tolerance for delay is close to zero, a real time system with Flink on top of Kafka is still the right answer: the state lives in the streaming platform, the price of the cluster and of the operational work is the highest, and nothing else gives sub-second freshness.</p>
+<p>When the value is still high but a few minutes of delay are acceptable, Streamhouse is the cheaper answer for the same data: Flink with Paimon tables, optionally with Flink CDC as the source, keeps one copy of the data which is at the same time the serving store, the history and the queue.</p>
+<p>When the value per record is low and the reports are fine with hours of delay, the classic Lakehouse with Spark and Iceberg remains the simplest and the cheapest design, because it needs no always-on job at all.</p>
+<p>The same tables and the same storage sit behind all three, which is why the choice is rarely permanent: a platform usually starts with the lakehouse, adds streamhouse tables where the freshness became valuable, and keeps Kafka only for the paths which truly need it.</p>
 
           </div>
           <div class="container has-text-centered">
@@ -320,6 +437,76 @@ We will look back at the history of Data Lakes, why they were born and evolved i
                 </li>
                 
               </ul>
+              
+            </li>
+            
+            <li>
+              <a id="link-what-a-lakehouse-table-consists-of" class="toc is-size-7 " href="https://novakov-alexey.github.io/streaming-lakehouse/#what-a-lakehouse-table-consists-of">
+                What a Lakehouse Table Consists Of
+              </a>
+              
+              <ul>
+                
+                <li>
+                  <a id="link-columnar-file-formats" class="toc is-size-7" href="https://novakov-alexey.github.io/streaming-lakehouse/#columnar-file-formats">
+                    Columnar File Formats
+                  </a>
+                </li>
+                
+                <li>
+                  <a id="link-the-table-formats-on-the-market" class="toc is-size-7" href="https://novakov-alexey.github.io/streaming-lakehouse/#the-table-formats-on-the-market">
+                    The Table Formats on the Market
+                  </a>
+                </li>
+                
+              </ul>
+              
+            </li>
+            
+            <li>
+              <a id="link-how-iceberg-and-paimon-store-a-table" class="toc is-size-7 " href="https://novakov-alexey.github.io/streaming-lakehouse/#how-iceberg-and-paimon-store-a-table">
+                How Iceberg and Paimon Store a Table
+              </a>
+              
+              <ul>
+                
+                <li>
+                  <a id="link-iceberg-physical-layout" class="toc is-size-7" href="https://novakov-alexey.github.io/streaming-lakehouse/#iceberg-physical-layout">
+                    Iceberg Physical Layout
+                  </a>
+                </li>
+                
+                <li>
+                  <a id="link-paimon-physical-layout" class="toc is-size-7" href="https://novakov-alexey.github.io/streaming-lakehouse/#paimon-physical-layout">
+                    Paimon Physical Layout
+                  </a>
+                </li>
+                
+              </ul>
+              
+            </li>
+            
+            <li>
+              <a id="link-streamhouse-the-same-tables-as-a-stream" class="toc is-size-7 " href="https://novakov-alexey.github.io/streaming-lakehouse/#streamhouse-the-same-tables-as-a-stream">
+                Streamhouse: the Same Tables as a Stream
+              </a>
+              
+              <ul>
+                
+                <li>
+                  <a id="link-table-types-in-one-pipeline" class="toc is-size-7" href="https://novakov-alexey.github.io/streaming-lakehouse/#table-types-in-one-pipeline">
+                    Table Types in One Pipeline
+                  </a>
+                </li>
+                
+              </ul>
+              
+            </li>
+            
+            <li>
+              <a id="link-when-to-choose-streamhouse" class="toc is-size-7 " href="https://novakov-alexey.github.io/streaming-lakehouse/#when-to-choose-streamhouse">
+                When to Choose Streamhouse
+              </a>
               
             </li>
             
