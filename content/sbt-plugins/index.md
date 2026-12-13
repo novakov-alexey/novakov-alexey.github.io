@@ -47,7 +47,7 @@ Once we run above command, Giter8 creates new project file structure such as:
 
 Project template is also an SBT project :-). In case of scalaboot.g8 example, it looks like this:
 
-{{ resize_image(path="sbt-plugins/scalaboot.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="sbt-plugins/scalaboot.png" width={600} height={600} op="fit" /> }}
 
 Content of the g8 folder is a template content which will be used when users apply this template
 for their projects. Giter8 template supports properties and special syntax for them. Properties can
@@ -112,13 +112,13 @@ Main feature of sbt-reolver is "triggered execution" upon project file modificat
 It helps to restart your application automatically and may remind
 you dynamic-language experience where developers test their modules by refreshing a browser page or by calling their scripts again.
 
-{{ resize_image(path="sbt-plugins/fe-dev.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="sbt-plugins/fe-dev.png" width={600} height={600} op="fit" /> }}
 
 In summary, *it enables a super-fast development turnaround for your Scala applications*.
 
 SBT Reolver starts your application in forked JVM, that helps to easily pass JVM options and restart it again upon triggered execution.
 
-{{ resize_image(path="sbt-plugins/revolver-jvm.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="sbt-plugins/revolver-jvm.png" width={600} height={600} op="fit" /> }}
 
 *MainExchange* is my Scala application started by sbt-revolver as separate JVM process.
 
@@ -146,12 +146,12 @@ envVars in reStart := Map(“K8S_NAMESPACE" -> “test")
 
 Below is an example of starting an application via sbt-revolver:
 
-{{ resize_image(path="sbt-plugins/revolver-start.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="sbt-plugins/revolver-start.png" width={600} height={600} op="fit" /> }}
 
 MainExchange is Akka-HTTP based application running HTTP server. Now let us change some line of code in the code base.
 Once we done that, sbt-revolver immediately triggers compilation, stop running process and starts new one:
 
-{{ resize_image(path="sbt-plugins/revolver-triggered.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="sbt-plugins/revolver-triggered.png" width={600} height={600} op="fit" /> }}
 
 There are 3 things happened:
 
@@ -386,7 +386,7 @@ addSbtPlugin("com.github.gseitz" % "sbt-release" % “1.0.12")
 
 Typical Scala project release process may include:
 
-{{ resize_image(path="sbt-plugins/release-process.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="sbt-plugins/release-process.png" width={600} height={600} op="fit" /> }}
 
 You can script all typical tasks to perform version increase, creating Git tag, building an image, publishing
 a JAR file to central artefact repository, etc. SBT Release gives a list of predefined tasks, which we

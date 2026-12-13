@@ -25,10 +25,10 @@ This class takes an image and returns a [Rect](http://bytedeco.org/javacpp-prese
 the left-top corners plus width and height where region of interest is located. In our case, rectangular area is a face. For example:
 
 Original photo:
-{{ resize_image(path="face-identification/tom_photo.jpg", width=800, height=600, op="fit") }}
+{{ <resize_image path="face-identification/tom_photo.jpg" width={800} height={600} op="fit" /> }}
 
 Cropped with Haar Cascade:
-{{ resize_image(path="face-identification/tom_face.jpg", width=800, height=600, op="fit") }}
+{{ <resize_image path="face-identification/tom_face.jpg" width={800} height={600} op="fit" /> }}
 
 Once we get an area of the detected face(s), we can compare its pixel data with in advance extracted face features of known faces. 
 Comparison algroithm calculates a Euclidean distance between detected face vector with vectors of known faces. 
@@ -36,7 +36,7 @@ The smallest distance with some known face sets its label as a result.
 That means, we can take known face label that has smallest distance as a result of face identification. 
 Our workflow will look like this:
 
-{{ resize_image(path="face-identification/workflow.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="face-identification/workflow.png" width={800} height={600} op="fit" /> }}
 
 # Photo Preparation
 
@@ -62,8 +62,8 @@ dataset-people
 └── tom_arraya
 ```
 
-{{ resize_image(path="face-identification/guy_ritchie.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="face-identification/tom_araya.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="face-identification/guy_ritchie.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="face-identification/tom_araya.png" width={800} height={600} op="fit" /> }}
 
 Plus I am adding my photos to `dataset-people` directory
 
@@ -388,8 +388,8 @@ def demo() =
 ## Demo time
 
 
-{{ resize_image(path="face-identification/guy_identity.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="face-identification/tom_identity.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="face-identification/guy_identity.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="face-identification/tom_identity.png" width={800} height={600} op="fit" /> }}
 
 If I put more faces into the frame, identification algorithm may confuse some of them and identify someone with a beard as Tom Araya or someone
 with bright white skin color as Guy Ritchie. In order to overcome such issue, you need to add more different faces. 

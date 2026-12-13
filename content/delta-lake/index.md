@@ -12,7 +12,7 @@ tags = ["big data", "lake house", "data lake"]
 categories = ["scala", "spark"]
 +++
 
-{{ resize_image(path="delta-lake/images/delta-lake-logo.png", width=700, height=600, op="fit_width") }}
+{{ <resize_image path="delta-lake/images/delta-lake-logo.png" width={700} height={600} op="fit_width" /> }}
 
 Change Data Capture (CDC) is a popular technique for replication of data from OLTP to OLAP data store.
 Usually CDC tools integrate with transactional logs of relational databases and thus are mainly dedicated to replicate all possible data changes from relational databases. NoSQL databases are usually coming with built-in CDC for any possible data change (insert, update, delete), for example AWS DynamoDB Streams.  

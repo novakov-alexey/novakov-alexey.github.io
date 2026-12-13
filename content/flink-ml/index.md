@@ -15,7 +15,7 @@ categories = ["scala"]
 If you want to add Machine Learning capabilities into your Flink job then this article is for you.
 As Flink runs on Java Virtual Machine, we are constrained by the tools which JVM supports. However, there are still plenty of options to choose in order to perform model training and inference as part of a Flink job.
 
-{{ resize_image(path="flink-ml/images/flink-ml-logo.png", width=600, height=600, op="fit_width") }}
+{{ <resize_image path="flink-ml/images/flink-ml-logo.png" width={600} height={600} op="fit_width" /> }}
 
 <!-- more -->
 
@@ -116,7 +116,7 @@ Empty table cell above means we train a model outside of Flink, e.g. in any othe
 # Generic ML Workflow with Flink
 
 Below workflows use Flink at the Inference phase only (right side). In the most common situation, development teams establish their training pipelines outside of Flink using external libraries.
-{{ resize_image(path="flink-ml/images/ml-workflow-with-flink.png", width=1200, height=800, op="fit_width") }}
+{{ <resize_image path="flink-ml/images/ml-workflow-with-flink.png" width={1200} height={800} op="fit_width" /> }}
 
 <p align="center">Figure 1. Training and Inference workflows with and w/o Flink</p>
 
@@ -142,7 +142,7 @@ ML job runs in distributed mode utilizing all available Flink task managers in t
 
 Flink ML algorithms are implemented as operators. You can see them in the Flink UI when opening job graph visualization. Flink's Table API is a basis for Flink ML. It uses Table type to represent input and output data.
 
-{{ resize_image(path="flink-ml/images/flink-ml-job-graph.png", width=1200, height=400, op="scale") }}
+{{ <resize_image path="flink-ml/images/flink-ml-job-graph.png" width={1200} height={400} op="scale" /> }}
 <p align="center">Figure 2. Flink Job graph of LogisticRegression model training and validation.</p>
 
 Above figure shows a large Flink Job graph from the Flink UI, which is built by Flink Table API and Flink ML to run data preparation and Logistic Regression training process. 
@@ -339,7 +339,7 @@ features: DensVector | label: Double
 
 ## Train the Model
 
-{{ resize_image(path="flink-ml/images/train-the-model.jpg",height=800, width=800,op="fit") }}
+{{ <resize_image path="flink-ml/images/train-the-model.jpg" height={800} width={800} op="fit" /> }}
 <p align="center">Figure 3. Model riding the train</p>
 
 Now we combine all stages and train the model:

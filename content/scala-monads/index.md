@@ -15,13 +15,13 @@ categories = ["scala"]
 Once you start dig deeper into Scala and its suitability for functional programming, you meet Monads. In this blog post, we will explore Monads in Scala:
 their usage and usefulness. 
 
-{{ resize_image(path="scala-monads/flatmap-all-the-things.png", width=620, height=620, op="fit_width") }}
+{{ <resize_image path="scala-monads/flatmap-all-the-things.png" width={620} height={620} op="fit_width" /> }}
 <!-- more -->
 ## What is Monad?
 
 You have probably already heard this quote:
 
-{% quote(author="Saunders Mac Lane") %}A monad is just a monoid in the category of endofunctors{% end %}
+{% <quote author="Saunders Mac Lane"> %}A monad is just a monoid in the category of endofunctors{% </quote> %}
 
 [More details on StackOverflow answer](https://stackoverflow.com/a/3870310/6176274)
 
@@ -31,7 +31,7 @@ However, we are not going to touch Category Theory in general, but let's say tha
 
 I like another definition of Monad, which is given in the  book "Functional Programming in Scala":
 
-{% quote(author="Chiusano, Bjarnason") %}Monad is an abstract interface{% end %}
+{% <quote author="Chiusano, Bjarnason"> %}Monad is an abstract interface{% </quote> %}
 
 It is more clear for programmers. Before we clarify in details what Monad is, let us look at some examples of Mondas in Scala standard library.
 This might already click for you that Monad is not something from aliens:
@@ -393,7 +393,7 @@ For-comprehension of this program is much more readable and thus recommended to 
 
 ## Caveat with Monads
 
-{{ resize_image(path="scala-monads/monads-caveat.png", width=620, height=620, op="fit_width") }}
+{{ <resize_image path="scala-monads/monads-caveat.png" width={620} height={620} op="fit_width" /> }}
 
  We can easily compose Monads of the same types, like we have seen in examples, all values were options or eithers and so on. 
  However, it is not straightforward to compose different Monad stacks, like Option and Either values in one sequence.

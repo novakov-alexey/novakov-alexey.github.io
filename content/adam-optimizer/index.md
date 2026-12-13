@@ -236,20 +236,20 @@ val ann = Sequential[Double, Adam](
 
 Loss surface:
 
-{{ resize_image(path="adam-optimizer/loss-surface.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="adam-optimizer/loss-surface.png" width={800} height={600} op="fit" /> }}
 
 Also, we going to compare it on the same data with classic Gradient Descent:
 
-{{ resize_image(path="adam-optimizer/loss-contour.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="adam-optimizer/loss-contour.png" width={800} height={600} op="fit" /> }}
 
 Adam gradient starts a bit differently then classic gradient descent. Eventually, they both converges at the same point.
 
 If we compare the speed of finding global minimum, then on my data and on the same learning hyper-parameters, classic Gradient Descent is faster:
 
-{{ resize_image(path="adam-optimizer/gradient-trace-2.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="adam-optimizer/gradient-trace-3.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="adam-optimizer/gradient-trace.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="adam-optimizer/gradient-trace-4.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="adam-optimizer/gradient-trace-2.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="adam-optimizer/gradient-trace-3.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="adam-optimizer/gradient-trace.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="adam-optimizer/gradient-trace-4.png" width={800} height={600} op="fit" /> }}
 
 We can see that orange line is slightly behind the blue one. Around `9th` learning epoch they are both in the same position.
 

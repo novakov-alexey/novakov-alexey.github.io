@@ -29,17 +29,20 @@ theme = "nord"
 
 
 [extra]
-# Put all your custom variables here
+# DeepThought reads config.extra.navbar_items[<lang>].nav_items, so the items are
+# grouped by language code.
 navbar_items = [
-    { url = "$BASE_URL/", name = "Blog" },
-	{ url = "$BASE_URL/cv", name = "CV" },	
-	{ url = "$BASE_URL/presentations", name = "Presentations" },	
-	{ url = "$BASE_URL/tags", name = "Tags" },
-	{ url = "$BASE_URL/categories", name = "Categories" },
+    { code = "en", nav_items = [
+        { url = "$BASE_URL/", name = "Blog" },
+        { url = "$BASE_URL/cv", name = "CV" },
+        { url = "$BASE_URL/presentations", name = "Presentations" },
+        { url = "$BASE_URL/tags", name = "Tags" },
+        { url = "$BASE_URL/categories", name = "Categories" },
+    ] },
 ]
 
 [extra.social]
-github = "novakov-alexey" # case does not matter
+github = "novakov-alexey"
 twitter = "alexey_novakov"
 linkedin = "alexey-novakov-26468624"
 
@@ -48,3 +51,34 @@ name = "Alexey Novakov"
 
 [extra.analytics]
 google = "G-49N5BCWL0F"
+
+# The theme's base.html reads every one of these tables and Tera 2 fails on a
+# missing [extra] key, so the ones this site does not use are declared disabled.
+[extra.favicon]
+favicon_16x16 = ""
+favicon_32x32 = ""
+apple_touch_icon = ""
+safari_pinned_tab = ""
+webmanifest = ""
+
+[extra.katex]
+enabled = false
+auto_render = false
+
+[extra.chart]
+enabled = false
+
+[extra.mermaid]
+enabled = false
+
+[extra.galleria]
+enabled = false
+
+[extra.mapbox]
+enabled = false
+
+[extra.commenting]
+# The blog embeds Disqus from templates/page.html, so keep the theme's own
+# comment widgets switched off.
+disqus = ""
+hyvor = ""

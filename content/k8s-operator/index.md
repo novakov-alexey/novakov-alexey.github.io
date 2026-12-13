@@ -19,9 +19,9 @@ categories = ["scala"]
   }
 </style> 
 <div class="container">
-{{ resize_image_no_br(path="k8s-operator/images/cats-effect-logo.png", width=100, height=100, op="fit_width") }}
-{{ resize_image_no_br(path="k8s-operator/images/k8s-logo.png", width=100, height=100, op="fit_width") }}
-{{ resize_image_no_br(path="k8s-operator/images/scala-logo.png", width=100, height=100, op="fit_width") }}
+{{ <resize_image_no_br path="k8s-operator/images/cats-effect-logo.png" width={100} height={100} op="fit_width" /> }}
+{{ <resize_image_no_br path="k8s-operator/images/k8s-logo.png" width={100} height={100} op="fit_width" /> }}
+{{ <resize_image_no_br path="k8s-operator/images/scala-logo.png" width={100} height={100} op="fit_width" /> }}
 </div><br/>
 
 
@@ -50,7 +50,7 @@ and deploy/change your set of native resources via command like `helm update`. H
 
 Operator workflow can be illustrated as the following 3 steps:
 
-{{ resize_image(path="k8s-operator/images/operator-pattern.png", width=800, height=600, op="fit_width") }}
+{{ <resize_image path="k8s-operator/images/operator-pattern.png" width={800} height={600} op="fit_width" /> }}
 
 1. User creates new custom resource instance via Kubernetes API, for example using `kubectl` CLI
 2. Once custom resource is created, this event is sent to custom controller, since the last one is subscribed to custom resource type updates
@@ -113,7 +113,7 @@ Operator will have native resource templates in its code to apply them when it g
 used to create native resources based on values available in custom resources. So that we get logical
 mapping between particular custom resource instance and its set of native resources, which user expects to create/modify/delete in Kubernetes namespace(s).
 
-{{ resize_image(path="k8s-operator/images/kerberos-workflow.png", width=700, height=600, op="fit_width") }}
+{{ <resize_image path="k8s-operator/images/kerberos-workflow.png" width={700} height={600} op="fit_width" /> }}
 
 ## Implementation
 

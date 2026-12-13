@@ -225,7 +225,7 @@ val chart = Chart().addSeries(inputData, modelData).setTitle("Data points vs. Tr
 chart.plotInline
 ```
 
-{{ resize_image(path="linear-regression/model-line.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="linear-regression/model-line.png" width={800} height={600} op="fit" /> }}
 
 Our model crosses the data points almost in the middle as expected.
 
@@ -261,7 +261,7 @@ val chart = Chart()
 chart.plotInline
 ```
 
-{{ resize_image(path="linear-regression/loss-versus-epoch.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="linear-regression/loss-versus-epoch.png" width={800} height={600} op="fit" /> }}
 
 
 ## Loss Function Surface & Gradient History
@@ -321,10 +321,10 @@ Second plot `gradient` is for gradient history.
 
 I have created several print-screens just to show you this beatiful surface from different angles:
 
-{{ resize_image(path="linear-regression/loss-surface.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="linear-regression/loss-surface-2.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="linear-regression/loss-surface-3.png", width=800, height=600, op="fit") }}
-{{ resize_image(path="linear-regression/loss-surface-4.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="linear-regression/loss-surface.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="linear-regression/loss-surface-2.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="linear-regression/loss-surface-3.png" width={800} height={600} op="fit" /> }}
+{{ <resize_image path="linear-regression/loss-surface-4.png" width={800} height={600} op="fit" /> }}
 
 Dotted line is gradient descent trace: `z` axis is loss value which is moving to the local minimum with every epoch.
 It is moving according to its `w` and `b`, which are plotted on `x` and `y` axis accordingly.
@@ -341,12 +341,12 @@ val contourChart = Chart().addSeries(contour).setTitle("Loss Contour")
 contourChart.plotInline
 ```
 
-{{ resize_image(path="linear-regression/loss-contour.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="linear-regression/loss-contour.png" width={800} height={600} op="fit" /> }}
 
 
 Just for you to prove that this was drawn in Jupyter actually :-)
 
-{{ resize_image(path="linear-regression/jupyter-view.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="linear-regression/jupyter-view.png" width={800} height={600} op="fit" /> }}
 
 Again big thanks to [Almond project](https://github.com/almond-sh/almond) that made Scala easily runnable in Jupyter.
 

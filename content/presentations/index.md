@@ -8,7 +8,7 @@ category="menu_page"
 toc_disabled=true
 +++
 
-{{ resize_image(path="presentations/images/bob-berlin-alexey.jpg", width=600, height=600, op="fit") }}
+{{ <resize_image path="presentations/images/bob-berlin-alexey.jpg" width={600} height={600} op="fit" /> }}
 
 ## 2025
 
@@ -62,4 +62,4 @@ toc_disabled=true
 - 01.05.2016 Akka on Java - Actors, Persistence. [Slides](https://speakerdeck.com/alexeyn/devmeetup-akka-on-java)
 - 01.09.2016 Favourite IntelliJ shorcuts, templates, settings, pereferences. [Slides](https://speakerdeck.com/alexeyn/favorite-intellij-shortcuts)
 
-{{ resize_image(path="presentations/images/lxscala-alexey.jpg", width=600, height=600, op="fit") }}
+{{ <resize_image path="presentations/images/lxscala-alexey.jpg" width={600} height={600} op="fit" /> }}

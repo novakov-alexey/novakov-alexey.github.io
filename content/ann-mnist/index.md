@@ -426,8 +426,8 @@ val model = ann.train(xTrain, yTrain, epochs = 15, shuffle = true)
 We have gotten quite good accuracy on training. 
 98.4% correct predictions, which is 1.6% errors.
 
-{{ resize_image(path="ann-mnist/images/mnist-accuracy.png", width=400, height=400, op="fit_width") }}
-{{ resize_image(path="ann-mnist/images/mnist-loss.png", width=400, height=400, op="fit_width") }}
+{{ <resize_image path="ann-mnist/images/mnist-accuracy.png" width={400} height={400} op="fit_width" /> }}
+{{ <resize_image path="ann-mnist/images/mnist-loss.png" width={400} height={400} op="fit_width" /> }}
 
  # Model Testing
 

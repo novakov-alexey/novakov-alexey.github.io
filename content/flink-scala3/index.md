@@ -17,8 +17,8 @@ categories = ["scala", "flink"]
   }
 </style> 
 <div class="container">
-{{ resize_image_no_br(path="flink-scala3/images/flink_squirrel_500.png", width=300, height=300, op="fit_width") }}
-{{ resize_image_no_br(path="flink-scala3/images/scala-logo.png", width=300, height=300, op="fit_width") }}
+{{ <resize_image_no_br path="flink-scala3/images/flink_squirrel_500.png" width={300} height={300} op="fit_width" /> }}
+{{ <resize_image_no_br path="flink-scala3/images/scala-logo.png" width={300} height={300} op="fit_width" /> }}
 </div>
 <br/>
 
@@ -27,7 +27,7 @@ on Scala 2.12. However, the good news is that previous Flink release 1.15 introd
 for Scala users, which allows us to use own Scala version via Flink Java API. That means users can now use Scala 2.13 or 3 to write Flink jobs.
 Earlier, Flink had Scala 2.12 as a mandatory library on application classpath, so one could not use newer version due to version conflicts.
 
-{{ resize_image(path="flink-scala3/images/flink-github-scala-version.png", width=700, height=600, op="fit_width") }}
+{{ <resize_image path="flink-scala3/images/flink-github-scala-version.png" width={700} height={600} op="fit_width" /> }}
 
 Official Flink Scala API will be still available in future, but will probably be deprecated at some point. It is unclear at this point. 
 Flink community made a decision to not engage with newer Scala version and make Flink to be Scala-free, in terms of user's Scala version choice.

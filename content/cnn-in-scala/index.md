@@ -30,7 +30,7 @@ Typical CNN may consist of several Convolutional and Pooling layers. Final part 
 
 Below picture is showing typical CNN architecture with Tensor shapes. For example, 32x32x1 is an input image 32 pixels width and height having 1 color channel:
 
-{{ resize_image(path="cnn-in-scala/images/cnn.png", width=800, height=800, op="fit_width") }}
+{{ <resize_image path="cnn-in-scala/images/cnn.png" width={800} height={800} op="fit_width" /> }}
 
 I will clarify what other shapes dimensions mean further.
 
@@ -85,7 +85,7 @@ According to above code snippet, added filter will have the following trainable 
 
 If we take simple example as image matrix 3 x 4 and filter with weights set from `1` to `4` then we get the following output as `z`:
 
-{{ resize_image(path="cnn-in-scala/images/convolution.png", width=800, height=800, op="fit_width") }}
+{{ <resize_image path="cnn-in-scala/images/convolution.png" width={800} height={800} op="fit_width" /> }}
 
 z value at (0, 0) position is elementwise multiplication and then sum of the elements of the matrix such as  
 `1 * 1 + 2 * 2 + 3 * 2 + 3 * 4 = 23`. Other output elements of the `z` matrix are produced in the same way.
@@ -165,7 +165,7 @@ We use similar idea in Dense layers via 2D Tensor to pass multiple images as row
 
 Typical pooling layer that is used for CNN is Max Pooling. As denoted by its name, it pools maximum elements from some image region to place it into the output matrix.
 
-{{ resize_image(path="cnn-in-scala/images/maxpooling.png", width=600, height=600, op="fit_width") }}
+{{ <resize_image path="cnn-in-scala/images/maxpooling.png" width={600} height={600} op="fit_width" /> }}
 
 Although above example is quite simple, it shows the idea how forward propagation of `MaxPool` layer works. Basically, it downsamples input image resolution and takes the most
 bright pixels.

@@ -12,13 +12,13 @@ tags = ["deep learning", "machine learning", "gradient descent"]
 categories = ["math"]
 +++
 
-{{ resize_image(path="ann-in-scala-1/images/deep-learning.png", width=400, height=400, op="fit_width") }}
+{{ <resize_image path="ann-in-scala-1/images/deep-learning.png" width={400} height={400} op="fit_width" /> }}
 
 _Deep Learning_ is a group of machine learning methods which are based on artificial neural networks. Some of the deep learning architectures are deep neural networks.
 Deep neural network is an artificial neural network (ANN further) with multiple layers between the input and output layers. There are different types of neural networks, but they always have
 neurons, synapses, weights, biases and functions.
 <!-- more -->
-{{ resize_image(path="ann-in-scala-1/images/Scala_logo.png", width=500, height=500, op="fit_width") }}
+{{ <resize_image path="ann-in-scala-1/images/Scala_logo.png" width={500} height={500} op="fit_width" /> }}
 
 [Scala](https://www.scala-lang.org/) is a full-stack multi-paradigm programming language. Scala is famous for its innovations in JVM eco-system and
 ambitious language syntax features leaving all other JVM-based languages for years behind. 
@@ -96,7 +96,7 @@ EstimatedSalary
 
 # Network Topology
 
-{{ resize_image(path="ann-in-scala-1/images/ann.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="ann-in-scala-1/images/ann.png" width={600} height={600} op="fit" /> }}
 
 Above picture describes a network we are going to implement.
 
@@ -153,7 +153,7 @@ In a nutshell, our 12 x 6 x 6 x 1 network will form the following expressions fo
 
 ### First Hidden Layer
 
-{{ resize_image(path="ann-in-scala-1/images/ann-forward.png", width=700, height=700, op="fit_width") }}
+{{ <resize_image path="ann-in-scala-1/images/ann-forward.png" width={700} height={700} op="fit_width" /> }}
 
 Above picture shows activations for the neurons of the first hidden layer. In fact, next layers are calculated in similar way.
 
@@ -331,9 +331,9 @@ Here we meet _Gradient Descent._
 
 As [per Wikipedia](https://en.wikipedia.org/wiki/Gradient_descent):
 
-{% quote(author="") %}
+{% <quote author=""> %}
 Gradient descent is a first-order iterative optimization algorithm for finding a local minimum of a differentiable function 
-{% end %}
+{% </quote> %}
 
 Gradient descent is a way to minimise an objective loss function for neural network parameters. In other words, it helps to find best parameters by
 minimising loss function. _Smaller loss, better overall network accuracy._

@@ -12,7 +12,7 @@ tags = ["fp", "cats-effect"]
 categories = ["scala"]
 +++
 
-{{ resize_image(path="scala-ce-timeout/maico-amorim.jpg", width=600, height=600, op="fit") }}
+{{ <resize_image path="scala-ce-timeout/maico-amorim.jpg" width={600} height={600} op="fit" /> }}
 
 Sometimes Scala developer needs to call external program, which is running outside of the JVM. 
 In this case, we use `scala.sys.process` package. Process package has bunch of functions to spin up new processes, 

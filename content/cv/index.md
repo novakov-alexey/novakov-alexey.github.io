@@ -16,7 +16,7 @@ Software Solution Architect, Senior Software Engineer, Conference and Meetup Spe
 
 **Contact:** novakov.alex at gmail dot com
 
-{{ social_links() }}
+{{ <social_links social_config={config.extra.social} feed_url={get_url(path=config.feed_filenames[0]) if config.generate_feeds else ""} /> }}
 
 **Code:** [https://github.com/novakov-alexey](https://github.com/novakov-alexey),
          [https://bitbucket.org/novakov_alex/](https://bitbucket.org/novakov_alex/)

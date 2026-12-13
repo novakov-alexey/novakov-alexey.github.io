@@ -20,7 +20,7 @@ In Flink case, we select JVM SDK to run inference logic inside the Flink job.
 
 Let's look at the example on how to train Logistic Regression in Python using Keras and then use trained model in ONNX format inside Flink.
 
-{{ resize_image(path="flink-model-formats/images/onnx-logo.png", width=1200, height=600, op="fit_width") }}
+{{ <resize_image path="flink-model-formats/images/onnx-logo.png" width={1200} height={600} op="fit_width" /> }}
 
 <!-- more -->
 
@@ -76,7 +76,7 @@ To summarize the whole process we can describe end-to-end flow in the following 
 
 __Training Part__:
 
-{{ resize_image(path="flink-model-formats/images/training-in-python.png", width=600, height=600, op="fit_width") }}
+{{ <resize_image path="flink-model-formats/images/training-in-python.png" width={600} height={600} op="fit_width" /> }}
 <p align="center">Figure 1. Model training in Python</p>
 
 __Inference Part__:
@@ -85,14 +85,14 @@ _Option 1 - Feature extraction is implemented again:_
 
 In Option 1., we use own code inside the Flink job to transform raw data into feature vectors which we can feed directly into the ML model to get predictions.
 
-{{ resize_image(path="flink-model-formats/images/inference-op-1.png", width=600, height=600, op="fit_width") }}
+{{ <resize_image path="flink-model-formats/images/inference-op-1.png" width={600} height={600} op="fit_width" /> }}
 <p align="center">Figure 2. Data Preparation in Flink job itself</p>
 
 _Option 2 - The same Python script acts as pre-processor:_
 
 In Option 2. we use the same code which was used during the training process. Python app is running as non-Flink app which prepares and stores data in the vector format.
 
-{{ resize_image(path="flink-model-formats/images/inference-op-2.png", width=600, height=600, op="fit_width") }}
+{{ <resize_image path="flink-model-formats/images/inference-op-2.png" width={600} height={600} op="fit_width" /> }}
 <p align="center">Figure 3. Data Preparation in Python before the Flink job</p>
 
 As you can see we have to either duplicate feature extraction logic in Flink job (option 1.) or reuse a part of training Python script just to extract features
@@ -297,11 +297,11 @@ In the first `map` we cast table row to the appropriate input of the `CustomerCh
 console. That row casting is unfortunate price from using Table API and crossing the boundaries to use the DataStream API further. Alternatively we could try 
 to implement inference logic using Table API as User-Defined-Function (UDF).
 
-{{ resize_image(path="flink-model-formats/images/overall-jobgraph.png", width=1200, height=600, op="fit_width") }}
-{{ resize_image(path="flink-model-formats/images/job-state-tasks.png", width=400, height=400, op="fit_width") }}
+{{ <resize_image path="flink-model-formats/images/overall-jobgraph.png" width={1200} height={600} op="fit_width" /> }}
+{{ <resize_image path="flink-model-formats/images/job-state-tasks.png" width={400} height={400} op="fit_width" /> }}
 <p align="center">Figure 4. Overall Flink job graph</p>
 
-{{ resize_image(path="flink-model-formats/images/job-graph-inference-part.png", width=800, height=800, op="fit_width") }}
+{{ <resize_image path="flink-model-formats/images/job-graph-inference-part.png" width={800} height={800} op="fit_width" /> }}
 <p align="center">Figure 5. Bottom part of the Flink job graph with focus on inference</p>
 
 Above Flink job graph shows quite a lot tasks. This is because the feature extraction is done with Flink ML which schedules every internal operation as a task. 

@@ -15,7 +15,7 @@ Recently, I ran into a familiar situation by doing data processing, where I need
 
 Let us dig down into how scan function is working.
 
-{{ resize_image(path="scala-fs2/stream-fs2.jpeg", width=620, height=620, op="fit_width") }}
+{{ <resize_image path="scala-fs2/stream-fs2.jpeg" width={620} height={620} op="fit_width" /> }}
 <!-- more -->
 
 ## Scan function
@@ -29,9 +29,9 @@ def scan[B >: A, That](z: B)(op: (B, B) ⇒ B)(
 ```
 
 says:
-{% quote(author="Scala doc") %}
+{% <quote author="Scala doc"> %}
 Computes a prefix scan of the elements of the collection.
-{% end %}
+{% </quote> %}
 
 Hm, what this would mean? It is much easier to try it and see how it works.
 

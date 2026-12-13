@@ -16,19 +16,19 @@
           <p class="subtitle">{{ page.description }}</p>
           <div class="columns is-multiline is-gapless">
             <div class="column is-8">
-              {{ macros::page_publish_metadata(page=page) }}
+              {{<dt.page_publish_metadata page={page} author={config.extra.author.name} />}}
             </div>
             <div class="column is-4 has-text-right-desktop">
-              {{ macros::page_content_metadata(page=page) }}
+              {{<dt.page_content_metadata page={page} />}}
             </div>
             <div class="column">
               {% if page.taxonomies.categories %}
-              {{ macros::render_categories(categories=page.taxonomies.categories) }}
+              {{<dt.render_categories categories={page.taxonomies.categories} />}}
               {% endif %}
             </div>
             <div class="column has-text-right-desktop">
               {% if page.taxonomies.tags %}
-              {{ macros::render_tags(tags=page.taxonomies.tags) }}
+              {{<dt.render_tags tags={page.taxonomies.tags} />}}
               {% endif %}
             </div>
           </div>
@@ -36,7 +36,7 @@
             {{ page.content | safe }}
           </div>
           <div class="container has-text-centered">
-            {{ macros::page_share_links(page=page) }}
+            {{< page_share_links page={page} />}}
           </div>
         </article>
       </div>
@@ -153,20 +153,6 @@
 </section>
 {% endblock %}
 
-{% block comment2 %}
-{% if page.extra.comments and config.extra.commenting.hyvor %}
-<section class="section">
-  <div class="container">
-    <div class="columns is-centered">
-      <div class="column is-6">
-        <div id="hyvor-talk-view"></div>
-      </div>
-    </div>
-  </div>
-</section>
-{% endif %}
-{% endblock %}
-
 {% block custom_js %}
 {% if page.extra.toc %}
 <script type="text/javascript">
@@ -223,4 +209,10 @@
 </script>
 <script src="https://talk.hyvor.com/web-api/embed" type="text/javascript" async></script>
 {% endif %}
+{% endblock %}
+
+{% block user_custom_js %}
+{#- DeepThought stopped shipping sharer.js, but templates/site-components.html still
+    renders data-sharer links under each post. -#}
+<script src="https://cdn.jsdelivr.net/npm/sharer.js@latest/sharer.min.js"></script>
 {% endblock %}

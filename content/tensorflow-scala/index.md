@@ -168,7 +168,7 @@ val trainInput = tf.learn.Input(FLOAT32, Shape(-1, targets))
 
 In order to construct all 12 x 6 x 6 x 1 network below:
 
-{{ resize_image(path="ann-in-scala-1/images/ann.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="ann-in-scala-1/images/ann.png" width={600} height={600} op="fit" /> }}
 
 we use the following API:
 
@@ -423,9 +423,9 @@ Log directory accumulates TensorFlow logs between training cycles, so that if we
 cycle again and again we can see that estimator variables (graph state) is restored from that
 logging folder. Eventually, our model loss and accuracy metric values are going to be stable, i.e. not improving anymore.
 
-{{ resize_image(path="tensorflow-scala/tf-board-loss.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="tensorflow-scala/tf-board-loss.png" width={800} height={600} op="fit" /> }}
 
-{{ resize_image(path="tensorflow-scala/tf-board-accuracy.png", width=800, height=600, op="fit") }}
+{{ <resize_image path="tensorflow-scala/tf-board-accuracy.png" width={800} height={600} op="fit" /> }}
 
 # Summary
 

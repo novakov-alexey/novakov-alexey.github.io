@@ -12,7 +12,7 @@ tags = ["spark", "scala", "java", "python"]
 categories = ["scala", "big data"]
 +++
 
-{{ resize_image(path="spark-api/spark_logo.jpg", width=620, height=620, op="fit_width") }}
+{{ <resize_image path="spark-api/spark_logo.jpg" width={620} height={620} op="fit_width" /> }}
 
 # Context
 

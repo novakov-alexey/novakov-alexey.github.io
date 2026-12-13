@@ -14,7 +14,7 @@ categories = ["cloud"]
 
 Earlier this year I started learning few Udemy courses for [AWS Solution Architect Associate Certification](https://aws.amazon.com/certification/certified-solutions-architect-associate/). My initial plan was just to get some basic knowledge about AWS services, not the certification itself. Before starting the course, I did not have any experience with native AWS services. I never used EC2 instances to launch something in production. However, I used EC2 fleet of instances to deploy Kubernetes cluster. I started my path to cloud-native tools with Docker and shifted later to Kubernetes and OpenShift. Pure AWS services were never on my radar. I think the experience of deploying Kubernetes on top of the EC2 instances is one thing, but using different AWS services like ELB, EBS, EFS, EC2 and S3 is completely another story. So I decided it is time to get to know what are those AWS main services. After coming to the end of the Udemy course, I realised it worth to go for certification to make a final point in my AWS education. As I already spent so much time. 
 
-{{ resize_image(path="aws-saa-exam/aws-exam.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="aws-saa-exam/aws-exam.png" width={600} height={600} op="fit" /> }}
 <!-- more -->
 Eventually I got certification after 7 __calendar__ months. During that time, I did several pauses for vacation and other activities at work, when
 learning AWS was too hard to keep in my head. Perhaps, pure learning time was from 3 to 4 months.
@@ -63,7 +63,7 @@ A text search across different mind maps would be a nightmare then. If you know 
 
 Below picture show some part of the AWS mind map I created as summary notes:
 
-{{ resize_image(path="aws-saa-exam/mind-map.png", width=600, height=600, op="fit") }}
+{{ <resize_image path="aws-saa-exam/mind-map.png" width={600} height={600} op="fit" /> }}
 
 My mind map became so big that I can't really print it easily, if I would want that.
 
