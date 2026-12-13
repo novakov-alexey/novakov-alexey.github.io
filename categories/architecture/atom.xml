@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>Alexey Novakov Notes - architecture</title>
+    <subtitle>Alexey Novakov: Software Engineering Notes</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://novakov-alexey.github.io/categories/architecture/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://novakov-alexey.github.io"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-12-13T00:00:00+00:00</updated>
+    <id>https://novakov-alexey.github.io/categories/architecture/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Iceberg and Paimon as building blocks of Streaming Lakehouse</title>
+        <published>2026-12-13T00:00:00+00:00</published>
+        <updated>2026-12-13T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://novakov-alexey.github.io/streaming-lakehouse/"/>
+        <id>https://novakov-alexey.github.io/streaming-lakehouse/</id>
+        
+        <summary type="html">&lt;p&gt;This post will uncover relatively new Data Platform architecture called Streaming Lakehouse or Streamhouse for short.
+We will look back at the history of Data Lakes, why they were born and evolved into Lakehouses. Main part will be focusing on technologies for Streamhouse architecture such as Apache Flink and Paimon. Let&#39;s get started!&lt;/p&gt;
+&lt;h1 id=&quot;data-warehouse-data-lake-lakehouse-streamhouse-any-other-house&quot;&gt;Data Warehouse, Data Lake, Lakehouse, Streamhouse, any other house?&lt;/h1&gt;
+&lt;p&gt;&lt;img src=&quot;https://novakov-alexey.github.io/processed_images/arch-lakehouse.0f5c2af00350dae3.png&quot; class=&quot;center-image&quot;/&gt;&lt;br/&gt;&lt;br/&gt;&lt;/p&gt;
+&lt;p align=&quot;center&quot;&gt;Fig.1 Lakehouse Architecture&lt;/p&gt;
+&lt;h2 id=&quot;data-warehouse&quot;&gt;Data Warehouse&lt;/h2&gt;
+&lt;p&gt;Before the Big Data space was created, many companies kept their historical data in data warehouses. Data warehouse was usually a licensed database software like Oracle, SQL Server, Teradata and others. Although, these databases were mainly focusing to store transactional data, they could already support relatively big volumes to store and process. Soon, the internet companies like Yahoo realised that data warehouse efficiency was not enough to aggregate more data which they started to accumulate in early 2000s. People saw that they need to store terabytes of data daily and be able to process it on cheap commodity hardware.&lt;/p&gt;</summary>
+        
+    </entry>
+</feed>
