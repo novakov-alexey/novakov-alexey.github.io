@@ -1,6 +1,6 @@
 +++
 title="CV"
-date=2020-02-25
+date=2026-12-13
 toc_disabled=true
 
 [extra]
@@ -11,8 +11,6 @@ toc_disabled=true
 **Alexey Novakov**
 
 Software Solution Architect, Senior Software Engineer, Conference and Meetup Speaker
-
-**Birthday:** 15th of June 1986
 
 **Contact:** novakov.alex at gmail dot com
 
