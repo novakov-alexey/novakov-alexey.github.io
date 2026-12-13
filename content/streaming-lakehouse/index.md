@@ -17,9 +17,14 @@ We will look back at the history of Data Lakes, why they were born and evolved i
 
 # Data Warehouse, Data Lake, Lakehouse, Streamhouse, any other house?
 
+{{ <resize_image path="streaming-lakehouse/images/arch-lakehouse.png" width={620} height={680} op="fit" /> }}
+<p align="center">Fig.1 Lakehouse Architecture</p>
+
 ## Data Warehouse
 
 Before the Big Data space was created, many companies kept their historical data in data warehouses. Data warehouse was usually a licensed database software like Oracle, SQL Server, Teradata and others. Although, these databases were mainly focusing to store transactional data, they could already support relatively big volumes to store and process. Soon, the internet companies like Yahoo realised that data warehouse efficiency was not enough to aggregate more data which they started to accumulate in early 2000s. People saw that they need to store terabytes of data daily and be able to process it on cheap commodity hardware.
+
+<!-- more -->
 
 ## Data Lake
 
@@ -67,6 +72,7 @@ Before comparing Iceberg and Paimon it is worth to split one idea into three par
 The catalog is what AWS Glue, Hive metastore, Gravitino, Polaris or Nessie provide. The other two layers always live in the file system next to each other, which is exactly why any engine that speaks to the storage and knows the format specification can read the table without a server in between.
 
 {{ <resize_image path="streaming-lakehouse/images/iceberg-table-layout.png" width={620} height={680} op="fit" /> }}
+<p align="center">Fig.2 Iceberg Table Layout</p>
 
 ## Columnar File Formats
 
@@ -147,6 +153,7 @@ Two consequences which matter in practice:
 Paimon keeps the same idea of a snapshot based metadata layer, but the data subtree is organised for updates rather than for append-only analytics:
 
 {{ <resize_image path="streaming-lakehouse/images/paimon-table-layout.png" width={1100} height={430} op="fit" /> }}
+<p align="center">Fig.3 Paimon Table Layout</p>
 
 ```text
 s3://lakehouse/paimon_catalog/table_2/
@@ -216,6 +223,7 @@ ALTER TABLE orders SET (
 There is a trade-off space, and it is worth to place the architecture in it before adopting one.
 
 {{ <resize_image path="streaming-lakehouse/images/streamhouse-when-to-choose.png" width={700} height={720} op="fit" /> }}
+<p align="center">Fig.4 When to choose Streamhouse Architecture</p>
 
 When the business value of a decision is high and the tolerance for delay is close to zero, a real time system with Flink on top of Kafka is still the right answer: the state lives in the streaming platform, the price of the cluster and of the operational work is the highest, and nothing else gives sub-second freshness.
 
